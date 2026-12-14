@@ -23,9 +23,16 @@ func RollDice(NumRolls int, DiceType int) (sum int, err error) {
 		return
 	}
 
-	for range NumRolls {
-		sum += rand.Intn(DiceType-1) + 1
+	if DiceType == 10 { // a d10 has numbers 0 through 9 (for some reason)
+		for range NumRolls {
+			sum += rand.Intn(DiceType)
+		}
+	} else { // all other dice are normal
+		for range NumRolls {
+			sum += rand.Intn(DiceType) + 1
+		}
 	}
+
 	return
 }
 
@@ -55,13 +62,15 @@ func ParseArgs(args []string) (NumRolls int, DiceType int, err error) {
 		}
 
 		//extract number of rolls
+		var NumRollsStr string
 		if dIndex == 0 { // e.g. d20 so only one roll required
 			NumRolls = 1
 		} else { // e.g. 2d20 -- the first characters must be extracted and converted into int
-			NumRollsStr := args[1][0:dIndex]
+			NumRollsStr = args[1][0:dIndex]
 			NumRolls, err = strconv.Atoi(NumRollsStr)
 		}
 		if err != nil { // error during string conversion
+			err = fmt.Errorf("%s is not a number", NumRollsStr)
 			return
 		}
 
@@ -71,6 +80,9 @@ func ParseArgs(args []string) (NumRolls int, DiceType int, err error) {
 			DiceType = 100
 		} else {
 			DiceType, err = strconv.Atoi(DiceTypeStr)
+		}
+		if err != nil {
+			err = fmt.Errorf("%s is not a number", DiceTypeStr)
 		}
 	}
 	return // no need to check if err != nil after this
@@ -82,10 +94,10 @@ func main() {
 	sum, RollDiceErr := RollDice(NumRolls, DiceType)
 
 	if ParseErr != nil {
-		fmt.Printf("Invalid argument: %s\n", os.Args[1])
+		fmt.Printf("Error: %s\nInvalid argument: %s\n", ParseErr, os.Args[1])
 	} else if RollDiceErr != nil {
 		fmt.Printf("Error: %s\n", RollDiceErr.Error())
 	} else {
-		fmt.Printf("Sum of %dd%d: %d", NumRolls, DiceType, sum)
+		fmt.Printf("Sum of %s: %d", os.Args[1], sum)
 	}
 }
