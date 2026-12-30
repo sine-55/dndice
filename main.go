@@ -32,7 +32,6 @@ func ParseArgs(args []string) (NumRolls int, DiceType int, errs []error) {
 
 	//validate the first argument
 	if len(args) == 1 { // nothing entered as argument
-		errs = append(errs, fmt.Errorf("No arguments supplied! Please add your desired dice as an argument, e.g. 2d20."))
 		return
 	}
 	// if we're still here, there is an argument, let's check if it's valid :)
@@ -97,14 +96,17 @@ func main() {
 			fmt.Printf("Invalid argument \"%s\". Error:\n", os.Args[1])
 		} else if len(errs) > 1 && len(os.Args) > 1 {
 			fmt.Printf("Invalid argument \"%s\". Errors:\n", os.Args[1])
-		} else { // no argument supplied
-			fmt.Println("Error:")
 		}
 
 		for _, err := range errs { // print every error found in red colour
-			fmt.Printf("\033[91m%s\n", err.Error())
+			fmt.Printf("\033[91m%s\n\033[0m", err.Error())
 		}
-
+	} else if len(os.Args) == 1 {
+		// if we're here, no error occurred and len(os.Args) == 1, i.e. the user typed "dndice" and nothing else, so let's tell them how to use the program.
+		fmt.Println("dndice is a tool for rolling dice in the terminal.") // I could put this all in one print statement but that's gross and hard to read.
+		fmt.Println("Usage: \"dndice ndx\", where \"n\" is the number of dice (from 1 to 9999 inclusive) and \"x\" is the type of die (4, 6, 8, 10, 12, 20 or 100).")
+		fmt.Println("Note that an input of \"dndice dx\" rolls a dice of type x once.")
+		fmt.Println("Also note that \"d%\" can be used as an alias for \"d100\".")
 	} else {
 		fmt.Printf("Sum of %s: %d", os.Args[1], RollDice(NumRolls, DiceType))
 	}
